@@ -1,0 +1,13 @@
+{
+	"version": 10,
+	"configurePresets": [
+		{
+			"name": "local",
+			"hidden": true,
+			"cacheVariables": {
+				"NODE_TYPES_PATH": "/path/to/node_modules/@types/node",
+				"ESBUILD_PATH": "/path/to/node_modules/esbuild"
+			}
+		}
+	]
+}

@@ -1,8 +1,8 @@
 import * as fs from "fs"
-import { findDirectPortableModuleDependencies, PortableModule } from "#portable/module.js"
-import { getPortableCppInterfacePath, getPortableCppLayoutPath, PortableSystem } from "#portable/system.js"
-import { dumbHash32 } from "#util/codegen.js"
-import { PortableHead, PortableTopLevelType } from "#portable/portable.js"
+import { findDirectPortableModuleDependencies, PortableModule } from "@/module"
+import { getPortableCppInterfacePath, getPortableCppLayoutPath, PortableSystem } from "@/system"
+import { dumbHash32 } from "@/codegen"
+import { PortableHead, PortableTopLevelType } from "@/portable"
 
 export async function generatePortableCppInterface(
 	system: PortableSystem,

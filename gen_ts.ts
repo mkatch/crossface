@@ -1,7 +1,7 @@
-import { getPortableCppLayoutPath, getPortableTsPath, PortableSystem } from "#portable/system.js"
-import { PortableModule } from "#portable/module.js"
-import { PortableArray, PortableEnum, PortableFunctionParamType, PortableHead, PortablePointer, PortablePrimitive, PortableString, PortableStruct, PortableTopLevelType, PortableType } from "#portable/portable.js"
-import { CodeWriter, dumbHash32 } from "#util/codegen.js"
+import { getPortableCppLayoutPath, getPortableTsPath, PortableSystem } from "@/system"
+import { PortableModule } from "@/module"
+import { PortableArray, PortableEnum, PortableFunctionParamType, PortableHead, PortablePointer, PortablePrimitive, PortableString, PortableStruct, PortableTopLevelType, PortableType } from "@/portable"
+import { CodeWriter, dumbHash32 } from "@/codegen"
 
 export async function generatePortableTs(
 	system: PortableSystem,

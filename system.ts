@@ -1,6 +1,6 @@
 import * as path from "path"
 import Module from "module"
-import { PortableHead } from "#portable/portable.js"
+import { PortableHead } from "@/portable"
 
 export interface PortableSystem {
 	outPath(inPath: string): string

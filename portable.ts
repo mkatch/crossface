@@ -1,5 +1,3 @@
-import { getCallerFile } from "#util/system.js"
-
 export function createPortableModule(params: {
 	ts?: {
 		read?: boolean
@@ -297,4 +295,28 @@ export type PortableFunction = typeof $PortableFunction
 
 export function isPortableFunction(obj: unknown): obj is PortableFunction {
 	return Object.prototype.isPrototypeOf.call($PortableFunction, obj as object)
+}
+
+function getCallerFile(constructorOp: Function): string {
+	if (!("prepareStackTrace" in Error) || !("captureStackTrace" in Error)) {
+		return "-- caller file not available in this environment --"
+	}
+	// eslint-disable-next-line @typescript-eslint/unbound-method
+	const originalPrepareStackTrace = Error.prepareStackTrace
+	try {
+		Error.prepareStackTrace = (_, stack) => stack[0].getFileName()
+		const obj: { stack?: string } = {}
+		Error.captureStackTrace(obj, constructorOp)
+		if (obj.stack === undefined) {
+			throw new Error("Failed to generate stack trace.")
+		}
+		const fileUrl = obj.stack
+		if (fileUrl.startsWith("file://")) {
+			return fileUrl.substring("file://".length)
+		} else {
+			return fileUrl
+		}
+	} finally {
+		Error.prepareStackTrace = originalPrepareStackTrace
+	}
 }

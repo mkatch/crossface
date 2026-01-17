@@ -1,0 +1,21 @@
+{
+	"version": 10,
+	"include": ["local.json"],
+	"configurePresets": [
+		{
+			"name": "base_no_local",
+			"hidden": true,
+			"binaryDir": "${sourceDir}/build/${presetName}",
+			"generator": "Ninja"
+		},
+		{
+			"name": "base",
+			"hidden": true,
+			"inherits": ["base_no_local", "local"]
+		},
+		{
+			"name": "devel",
+			"inherits": ["base"]
+		}
+	]
+}

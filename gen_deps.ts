@@ -1,7 +1,7 @@
 import * as fs from "fs"
-import { getPortableCppInterfacePath, getPortableCppLayoutPath, getPortableDepfilePath, PortableSystem } from "#portable/system.js"
-import { PortableModule } from "#portable/module.js"
-import { PortableHead } from "#portable/portable.js"
+import { getPortableCppInterfacePath, getPortableCppLayoutPath, getPortableDepfilePath, PortableSystem } from "@/system"
+import { PortableModule } from "@/module"
+import { PortableHead } from "@/portable"
 
 export function generatePortableDepfile(system: PortableSystem, module: PortableModule, deps: PortableHead[]): Promise<void> {
 	const outPath = getPortableDepfilePath(system, module.head)

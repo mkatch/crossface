@@ -1,0 +1,24 @@
+{
+	"compilerOptions": {
+		"target": "es2023",
+		"useDefineForClassFields": true,
+		"module": "node20",
+		"skipLibCheck": true,
+		"moduleResolution": "node16",
+		"sourceMap": true,
+		"baseUrl": "./",
+		"rootDir": "./",
+		"outDir": "./dist",
+		"typeRoots": ["./build/_current/third_party/@types"],
+		"types": ["node"],
+		"paths": {
+			"@/*": ["./*"]
+		},
+
+		/* Linting */
+		"strict": true,
+		"noFallthroughCasesInSwitch": true,
+		"noUncheckedSideEffectImports": true
+	},
+	"exclude": ["dist"]
+}

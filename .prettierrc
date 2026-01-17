@@ -1,0 +1,7 @@
+{
+	"useTabs": true,
+	"semi": false,
+	"proseWrap": "always",
+	"printWidth": 9999,
+	"tabWidth": 2
+}

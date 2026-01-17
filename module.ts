@@ -1,5 +1,5 @@
-import { PortableSystem } from "#portable/system.js"
-import { isPortableFunction, isPortableTopLevelType, PortableFunction, PortableHead, PortableTopLevelType } from "#portable/portable.js"
+import { PortableSystem } from "@/system"
+import { isPortableFunction, isPortableTopLevelType, PortableFunction, PortableHead, PortableTopLevelType } from "@/portable.js"
 
 export type PortableModule = {
 	head: PortableHead

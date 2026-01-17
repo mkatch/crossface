@@ -1,0 +1,5 @@
+third_party
+node_modules
+build
+local.json
+CMakeUserPresets.json

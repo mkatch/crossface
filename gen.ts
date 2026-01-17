@@ -1,9 +1,9 @@
-import { PortableSystem } from "#portable/system.js"
-import { generatePortableCppInterface, generatePortableCppLayout } from "#portable/gen_cpp.js"
-import { generatePortableTs } from "#portable/gen_ts.js"
-import { findDirectPortableModuleDependencies, loadPortableModule } from "#portable/module.js"
-import { createGeneratedHeader } from "#util/codegen.js"
-import { generatePortableDepfile } from "#portable/gen_deps.js"
+import { PortableSystem } from "@/system"
+import { generatePortableCppInterface, generatePortableCppLayout } from "@/gen_cpp"
+import { generatePortableTs } from "@/gen_ts"
+import { findDirectPortableModuleDependencies, loadPortableModule } from "@/module"
+import { createGeneratedHeader } from "@/codegen"
+import { generatePortableDepfile } from "@/gen_deps"
 
 export async function generatePortables(system: PortableSystem, params: { inPath: string }): Promise<void> {
 	const { inPath } = params
