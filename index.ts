@@ -1,1 +1,1 @@
-export { createPortableModule } from "@/portable"
+export { defineModule as createPortableModule } from "@/def/builder"

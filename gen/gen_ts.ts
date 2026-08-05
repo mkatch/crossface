@@ -1,11 +1,17 @@
-import { getPortableCppLayoutPath, getPortableTsPath, PortableSystem } from "@/system"
-import { PortableModule } from "@/module"
-import { PortableArray, PortableEnum, PortableFunctionParamType, PortableHead, PortablePointer, PortablePrimitive, PortableString, PortableStruct, PortableTopLevelType, PortableType } from "@/portable"
-import { CodeWriter, dumbHash32 } from "@/codegen"
+import { getPortableCppLayoutPath, getPortableTsPath, CrossSystem } from "@/gen/system"
+import { CrossModule, CrossModuleHead } from "@/def/module"
+import { CodeWriter, dumbHash32 } from "@/gen/util"
+import { CrossType, CrossType_TopLevel } from "@/def/type"
+import { CrossFunctionParamType } from "@/def/function"
+import { CrossType_Struct } from "@/def/struct"
+import { CrossType_Enum } from "@/def/enum"
+import { CrossType_Pointer } from "@/def/pointer"
+import { CrossType_Primitive, CrossType_String } from "@/def/primitive"
+import { CrossType_Array } from "@/def/array"
 
-export async function generatePortableTs(
-	system: PortableSystem,
-	module: PortableModule,
+export async function generateTs(
+	system: CrossSystem,
+	module: CrossModule,
 	params: {
 		generatedHeader: string
 	},
@@ -72,9 +78,9 @@ export async function generatePortableTs(
 			continue
 		}
 
-		const fields = new Array<[fieldName: string, fieldType: PortableType, fieldOffset: number]>()
-		const singleFields = new Array<[fieldName: string, fieldType: PortableStruct | PortableEnum | PortablePointer | PortablePrimitive, fieldOffset: number]>()
-		const deferFields = new Array<[fieldName: string, fieldType: PortableArray | PortableString, fieldOffset: number]>()
+		const fields = new Array<[fieldName: string, fieldType: CrossType, fieldOffset: number]>()
+		const singleFields = new Array<[fieldName: string, fieldType: CrossType_Struct | CrossType_Enum | CrossType_Pointer | CrossType_Primitive, fieldOffset: number]>()
+		const deferFields = new Array<[fieldName: string, fieldType: CrossType_Array | CrossType_String, fieldOffset: number]>()
 
 		out.write(`export type ${type.name} = {\n`)
 
@@ -128,14 +134,14 @@ export async function generatePortableTs(
 			for (const [fieldName, fieldType, fieldOffset] of fields) {
 				switch (fieldType.kind) {
 					case "primitive": {
-						checkTsRead(fieldType)
+						CrossType_checkTsRead(fieldType)
 						const readCode = fieldType.ts.readCode({ offset: `offset + ${fieldOffset}`, littleEndian })
 						out.write(`${fieldName}: ${readCode},\n`)
 						break
 					}
 					case "struct":
 					case "enum": {
-						checkTsRead(fieldType)
+						CrossType_checkTsRead(fieldType)
 						const fieldTypeDependency = depend.type(fieldType)
 						out.write(`${fieldName}: ${fieldTypeDependency}.fromBytes(data, offset + ${fieldOffset}),\n`)
 						break
@@ -165,14 +171,14 @@ export async function generatePortableTs(
 			for (const [fieldName, fieldType, fieldOffset] of singleFields) {
 				switch (fieldType.kind) {
 					case "primitive": {
-						checkTsWrite(fieldType)
+						CrossType_checkTsWrite(fieldType)
 						const writeCode = fieldType.ts.writeCode({ value: `value.${fieldName}`, offset: `offset + ${fieldOffset}`, littleEndian })
 						out.write(`${writeCode};\n`)
 						break
 					}
 					case "struct":
 					case "enum": {
-						checkTsWrite(fieldType)
+						CrossType_checkTsWrite(fieldType)
 						const fieldTypeDependency = depend.type(fieldType)
 						out.write(`${fieldTypeDependency}.writePartial(value.${fieldName}, data, offset + ${fieldOffset}, defer)\n`)
 						break
@@ -235,27 +241,27 @@ function checkLayoutHash(actualHash: number, expectedString: string) {
 	}
 }
 
-function checkTsRead(type: PortableTopLevelType) {
+function CrossType_checkTsRead(type: CrossType_TopLevel) {
 	if (!type.ts.read) {
 		throw new Error(`Type ${type.name} does not support reading in TypeScript.`)
 	}
 }
 
-function checkTsWrite(type: PortableTopLevelType) {
+function CrossType_checkTsWrite(type: CrossType_TopLevel) {
 	if (!type.ts.write) {
 		throw new Error(`Type ${type.name} does not support writing in TypeScript.`)
 	}
 }
 
 class DependencyTracker {
-	importAliases = new Map<PortableHead, string>()
+	importAliases = new Map<CrossModuleHead, string>()
 
 	constructor(
-		readonly system: PortableSystem,
-		readonly currentHead: PortableHead,
+		readonly system: CrossSystem,
+		readonly currentHead: CrossModuleHead,
 	) {}
 
-	type(dep: PortableTopLevelType): string {
+	type(dep: CrossType_TopLevel): string {
 		if (dep.head === this.currentHead) {
 			return dep.name
 		}
@@ -273,7 +279,7 @@ class DependencyTracker {
 		return `${importAlias}.${dep.name}`
 	}
 
-	functionParamType(paramType: PortableFunctionParamType): string {
+	functionParamType(paramType: CrossFunctionParamType): string {
 		switch (paramType.kind) {
 			case "primitive":
 			case "enum":

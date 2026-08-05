@@ -1,9 +1,8 @@
 import * as fs from "fs"
-import { getPortableCppInterfacePath, getPortableCppLayoutPath, getPortableDepfilePath, PortableSystem } from "@/system"
-import { PortableModule } from "@/module"
-import { PortableHead } from "@/portable"
+import { getPortableCppInterfacePath, getPortableCppLayoutPath, getPortableDepfilePath, CrossSystem } from "@/gen/system"
+import { CrossModule, CrossModuleHead } from "@/def/module"
 
-export function generatePortableDepfile(system: PortableSystem, module: PortableModule, deps: PortableHead[]): Promise<void> {
+export function generateDepfile(system: CrossSystem, module: CrossModule, deps: CrossModuleHead[]): Promise<void> {
 	const outPath = getPortableDepfilePath(system, module.head)
 	const out = fs.createWriteStream(outPath)
 

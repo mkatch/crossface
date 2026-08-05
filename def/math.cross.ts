@@ -1,6 +1,6 @@
-import { createPortableModule } from "#portable/portable.js"
+import { defineModule } from "@/def/builder"
 
-const port = createPortableModule({
+const cross = defineModule({
 	ts: { read: true, write: true },
 	cpp: {
 		preamble: "#include <cstdint>",
@@ -8,7 +8,7 @@ const port = createPortableModule({
 	},
 })
 
-export class vec2 extends port.primitive({
+export class vec2 extends cross.primitive({
 	format: "compound",
 	ts: {
 		declare: (params) => `type ${params.name} = { x: number, y: number }`,
@@ -20,7 +20,7 @@ export class vec2 extends port.primitive({
 	},
 }) {}
 
-export class vec2i extends port.primitive({
+export class vec2i extends cross.primitive({
 	format: "compound",
 	ts: {
 		declare: (params) => `type ${params.name} = { x: number, y: number }`,
@@ -32,7 +32,7 @@ export class vec2i extends port.primitive({
 	},
 }) {}
 
-export class vec2u extends port.primitive({
+export class vec2u extends cross.primitive({
 	format: "compound",
 	ts: {
 		declare: (params) => `type ${params.name} = { x: number, y: number }`,

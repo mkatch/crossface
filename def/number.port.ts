@@ -1,6 +1,6 @@
-import { createPortableModule } from "#portable/portable.js"
+import { defineModule } from "@/def/builder"
 
-const port = createPortableModule({
+const port = defineModule({
 	ts: { read: true, write: true },
 	cpp: {
 		preamble: "#include <cstdint>",

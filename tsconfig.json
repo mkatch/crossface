@@ -12,6 +12,7 @@
 		"typeRoots": ["./build/_current/third_party/@types"],
 		"types": ["node"],
 		"paths": {
+			"@third_party/*": ["./build/_current/third_party/*"],
 			"@/*": ["./*"]
 		},
 

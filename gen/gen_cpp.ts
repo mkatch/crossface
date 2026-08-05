@@ -1,12 +1,13 @@
 import * as fs from "fs"
-import { findDirectPortableModuleDependencies, PortableModule } from "@/module"
-import { getPortableCppInterfacePath, getPortableCppLayoutPath, PortableSystem } from "@/system"
-import { dumbHash32 } from "@/codegen"
-import { PortableHead, PortableTopLevelType } from "@/portable"
+import { getPortableCppInterfacePath, getPortableCppLayoutPath, CrossSystem } from "@/gen/system"
+import { dumbHash32 } from "@/gen/util"
+import { CrossModule, CrossModuleHead } from "@/def/module"
+import { CrossModule_findDirectDeps } from "@/gen/module"
+import { CrossType_TopLevel } from "@/def/type"
 
-export async function generatePortableCppInterface(
-	system: PortableSystem,
-	module: PortableModule,
+export async function generateCppInterface(
+	system: CrossSystem,
+	module: CrossModule,
 	params: {
 		generatedHeader: string
 	},
@@ -28,7 +29,7 @@ export async function generatePortableCppInterface(
 	const runtimeIncludeLocator = system.dependencyLocator({ type: "system", language: "cpp", from: outPath, to: "runtime.h" })
 	out.write(`#include ${runtimeIncludeLocator}\n`)
 
-	const deps = findDirectPortableModuleDependencies(module)
+	const deps = CrossModule_findDirectDeps(module)
 	for (const dep of deps) {
 		const depPath = getPortableCppInterfacePath(system, dep)
 		const depIncludeLocator = system.dependencyLocator({ type: "user", language: "cpp", from: outPath, to: depPath })
@@ -53,18 +54,18 @@ export async function generatePortableCppInterface(
 						case "primitive":
 						case "struct":
 						case "enum": {
-							const depTypeName = getPortableTypeCppDependencyName(module.head, fieldType)
+							const depTypeName = CrossType_dependencyCppName(fieldType, module)
 							out.write(`${depTypeName} ${fieldName};\n`)
 							break
 						}
 						case "pointer": {
-							const depPointedTypeName = getPortableTypeCppDependencyName(module.head, fieldType.pointedType)
+							const depPointedTypeName = CrossType_dependencyCppName(fieldType.pointedType, module)
 							const maybeConst = fieldType.mutable ? "" : " const"
 							out.write(`${depPointedTypeName}${maybeConst} *${fieldName};\n`)
 							break
 						}
 						case "array": {
-							const depItemTypeName = getPortableTypeCppDependencyName(module.head, fieldType.itemType)
+							const depItemTypeName = CrossType_dependencyCppName(fieldType.itemType, module)
 							out.write(`port::Array<${depItemTypeName}> ${fieldName};\n`)
 							break
 						}
@@ -77,7 +78,7 @@ export async function generatePortableCppInterface(
 				break
 			}
 			case "enum": {
-				const depValueTypeName = getPortableTypeCppDependencyName(module.head, type.valueType)
+				const depValueTypeName = CrossType_dependencyCppName(type.valueType, module)
 				out.write(`enum class ${type.name} : ${depValueTypeName} {\n`)
 				for (const [caseName, value] of Object.entries(type.values)) {
 					out.write(`${caseName} = ${value},\n`)
@@ -97,9 +98,9 @@ export async function generatePortableCppInterface(
 	system.formatFile({ filePath: outPath, language: "cpp" })
 }
 
-export async function generatePortableCppLayout(
-	system: PortableSystem,
-	module: PortableModule,
+export async function generateCppLayout(
+	system: CrossSystem,
+	module: CrossModule,
 	params: {
 		generatedHeader: string
 	},
@@ -123,7 +124,7 @@ export async function generatePortableCppLayout(
 	out.write(`${moduleFilePathHash}, // ${module.head.filePath}\n`)
 
 	for (const type of module.types) {
-		const fullTypeName = getPortableTypeFullCppName(type)
+		const fullTypeName = CrossType_fullCppName(type)
 		const nameHash = dumbHash32(type.name)
 		out.write(`${nameHash}, // ${type.name}\n`)
 		out.write(`sizeof(${fullTypeName}), alignof(${fullTypeName}),\n`)
@@ -153,7 +154,7 @@ export async function generatePortableCppLayout(
 	await new Promise((resolve) => out.end(resolve))
 }
 
-function getPortableTypeFullCppName(type: PortableTopLevelType): string {
+function CrossType_fullCppName(type: CrossType_TopLevel): string {
 	if (!type.head.cpp.namespace) {
 		return type.name
 	} else {
@@ -161,10 +162,10 @@ function getPortableTypeFullCppName(type: PortableTopLevelType): string {
 	}
 }
 
-function getPortableTypeCppDependencyName(currentHead: PortableHead, type: PortableTopLevelType): string {
-	if (type.head.cpp.namespace === currentHead.cpp.namespace) {
+function CrossType_dependencyCppName(type: CrossType_TopLevel, relativeTo: CrossModule): string {
+	if (type.head.cpp.namespace === relativeTo.head.cpp.namespace) {
 		return type.name
 	} else {
-		return getPortableTypeFullCppName(type)
+		return CrossType_fullCppName(type)
 	}
 }

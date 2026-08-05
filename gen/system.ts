@@ -1,8 +1,8 @@
 import * as path from "path"
 import Module from "module"
-import { PortableHead } from "@/portable"
+import { CrossModuleHead } from "@/def/module"
 
-export interface PortableSystem {
+export interface CrossSystem {
 	outPath(inPath: string): string
 
 	dependencyLocator(params: {
@@ -20,30 +20,30 @@ export interface PortableSystem {
 	requireTs(filePath: string): Module
 
 	execCpp(params: {
-		filePath: string //
-		stdout: (line: string) => void
-	}): Promise<void>
+		sourceCode: string //
+		relativePathHint: `${string}.cpp`
+	}): Promise<string>
 }
 
-function getPortableOutPath(system: PortableSystem, head: PortableHead, extension: `.${string}`): string {
+function getPortableOutPath(system: CrossSystem, head: CrossModuleHead, extension: `.${string}`): string {
 	const directOutPath = system.outPath(head.filePath)
 	const originalExtension = path.extname(directOutPath)
 	const outPath = directOutPath.slice(0, directOutPath.length - originalExtension.length) + extension
 	return outPath
 }
 
-export function getPortableCppInterfacePath(system: PortableSystem, head: PortableHead): string {
+export function getPortableCppInterfacePath(system: CrossSystem, head: CrossModuleHead): string {
 	return getPortableOutPath(system, head, ".h")
 }
 
-export function getPortableCppLayoutPath(system: PortableSystem, head: PortableHead): string {
+export function getPortableCppLayoutPath(system: CrossSystem, head: CrossModuleHead): string {
 	return getPortableOutPath(system, head, ".layout.cpp")
 }
 
-export function getPortableTsPath(system: PortableSystem, head: PortableHead): string {
+export function getPortableTsPath(system: CrossSystem, head: CrossModuleHead): string {
 	return getPortableOutPath(system, head, ".ts")
 }
 
-export function getPortableDepfilePath(system: PortableSystem, head: PortableHead): string {
+export function getPortableDepfilePath(system: CrossSystem, head: CrossModuleHead): string {
 	return getPortableOutPath(system, head, ".d")
 }

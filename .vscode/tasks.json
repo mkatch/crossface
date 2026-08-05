@@ -10,6 +10,16 @@
 			"group": "build",
 			"problemMatcher": [],
 			"detail": "CMake build target: bundle"
+		},
+		{
+			"type": "cmake",
+			"label": "build cli",
+			"command": "build",
+			"targets": ["cli"],
+			"preset": "__defaultBuildPreset__",
+			"group": "build",
+			"problemMatcher": [],
+			"detail": "CMake build target: cli"
 		}
 	]
 }

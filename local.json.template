@@ -6,7 +6,8 @@
 			"hidden": true,
 			"cacheVariables": {
 				"NODE_TYPES_PATH": "/path/to/node_modules/@types/node",
-				"ESBUILD_PATH": "/path/to/node_modules/esbuild"
+				"ESBUILD_PATH": "/path/to/node_modules/esbuild",
+				"COMMANDER_PATH": "/path/to/node_modules/commander"
 			}
 		}
 	]

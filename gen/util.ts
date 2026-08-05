@@ -1,6 +1,8 @@
 import * as os from "os"
 import * as fs from "fs"
+import * as path from "path"
 import * as stream from "stream"
+import * as child_process from "child_process"
 
 export function createGeneratedHeader(): string {
 	return (
@@ -51,4 +53,23 @@ export class CodeWriter {
 			}
 		}
 	}
+}
+
+/**
+ * Create a directory within the designated system temporary directory.
+ *
+ * The name of the newly created directory is chosen as the provided `prefix`,
+ * followed by some random characters.
+ */
+export function makeTmpDir(params: { prefix: string }): Promise<string> {
+	const tmpDir = os.tmpdir()
+	const prefix = path.join(tmpDir, params.prefix)
+	return fs.promises.mkdtemp(prefix)
+}
+
+/** Get the base name portion of a file path without any extensions. */
+export function path_stem(filePath: string): string {
+	const baseName = path.basename(filePath)
+	const periodIndex = baseName.indexOf(".")
+	return periodIndex === -1 ? baseName : baseName.slice(0, periodIndex)
 }
